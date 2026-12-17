@@ -12,3 +12,6 @@ core
 pigpio-master
 master.zip
 .vscode
+.DS_Store
+microbot-brief.md
+design/stl/test_piece.3mf
