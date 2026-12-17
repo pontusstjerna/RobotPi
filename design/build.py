@@ -19,7 +19,7 @@ SCAD = HERE / "microbot.scad"
 STL_DIR = HERE / "stl"
 PNG_DIR = HERE / "renders"
 
-PRINTED = ["base", "deck", "cam_bracket", "skid_rear", "skid_front", "dock"]
+PRINTED = ["base", "deck", "cam_mast", "front_wheel", "dock"]
 EXPORTS = PRINTED + ["test_piece"]
 COMPONENTS = ["motors", "wheels", "battery", "ups", "pi", "camera", "hbridge", "capacitor"]
 
@@ -30,18 +30,23 @@ EXPECTED = {
 
 # name: (part, camera "tx,ty,tz,rx,ry,rz,dist")
 VIEWS = {
-    "assembly_iso": ("assembly", "10,0,25,62,0,35,400"),
-    "assembly_side": ("assembly", "10,0,30,90,0,0,400"),
-    "assembly_top": ("assembly", "10,0,30,0,0,0,400"),
-    "robot_front": ("robot", "0,0,30,80,0,90,330"),
-    "robot_rear_iso": ("robot", "0,0,25,62,0,215,340"),
-    "robot_under": ("robot", "0,0,25,125,0,35,340"),
-    "exploded": ("exploded", "10,0,50,68,0,35,520"),
-    "base": ("base", "5,0,8,50,0,35,300"),
-    "deck": ("deck", "-5,0,5,50,0,35,300"),
-    "cam_bracket": ("cam_bracket", "27,-22,8,60,0,35,210"),
-    "dock": ("dock", "-5,0,30,65,0,215,330"),
-    "dock_back": ("dock", "-5,0,30,65,0,35,330"),
+    "assembly_iso": ("assembly", "35,0,35,62,0,35,440"),
+    "assembly_side": ("assembly", "35,0,40,90,0,0,440"),
+    "assembly_top": ("assembly", "35,0,30,0,0,0,440"),
+    "robot_front": ("robot", "25,0,40,80,0,90,380"),
+    "robot_rear_iso": ("robot", "25,0,35,62,0,215,380"),
+    "robot_under": ("robot", "25,0,30,125,0,35,380"),
+    "exploded": ("exploded", "25,0,55,68,0,35,560"),
+    "base": ("base", "27,0,12,50,0,35,320"),
+    "deck": ("deck", "17,0,5,50,0,35,300"),
+    "cam_mast": ("cam_mast", "-15,-62,17,55,0,205,230"),
+    "cam_slot": ("printed", "-12,0,72,70,0,140,170"),
+    "front_wheel": ("front_wheel", "0,0,4,55,0,35,140"),
+    "printed_front": ("printed", "25,0,38,65,0,40,380"),
+    "printed_rear": ("printed", "25,0,38,60,0,215,380"),
+    "printed_side": ("printed", "25,0,40,90,0,0,380"),
+    "dock": ("dock", "-5,0,40,65,0,215,380"),
+    "dock_back": ("dock", "-5,0,40,65,0,35,380"),
     "test_piece": ("test_piece", "0,0,3,45,0,25,230"),
     "test_piece_guide": ("test_piece_guide", "0,0,3,38,0,0,250"),
 }
