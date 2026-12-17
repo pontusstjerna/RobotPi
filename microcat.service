@@ -1,0 +1,30 @@
+# Template. Adjust User and the three paths, then:
+#   sudo cp microcat.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now microcat
+#   journalctl -u microcat -f
+
+[Unit]
+Description=Microcat (camera robot, driven from nocroft.se)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# A user in the "video", "gpio" and "i2c" groups, which the default user on
+# Raspberry Pi OS is.
+User=pi
+WorkingDirectory=/home/pi/RobotPi
+# Holds STREAM_SECRET. Keep it readable by this user only: chmod 600 .env
+EnvironmentFile=/home/pi/RobotPi/.env
+ExecStart=/home/pi/RobotPi/.venv/bin/python -m microcat
+Restart=always
+RestartSec=5
+# Exit code 78 means the server refused the secret. Restarting cannot fix that.
+RestartPreventExitStatus=78
+
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

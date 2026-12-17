@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microcat"
+version = "0.1.0"
+description = "The software on Microcat, a small camera robot driven from nocroft.se."
+requires-python = ">=3.11"
+# tiny-http-streamer is needed too. It is not on PyPI, so it is installed from
+# its own checkout next to this one. See the README.
+dependencies = [
+    "websockets>=13",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# The motors and the battery monitor on the Raspberry Pi.
+pi = ["gpiozero>=2.0", "smbus2>=0.4"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+microcat = "microcat.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["microcat*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
