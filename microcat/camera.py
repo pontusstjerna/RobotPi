@@ -10,6 +10,7 @@ second, small, uncompressed picture that the camera delivers alongside.
 
 from __future__ import annotations
 
+import logging
 import threading
 from typing import Any
 
@@ -17,6 +18,8 @@ from tiny_http_streamer.config import Config as StreamConfig
 from tiny_http_streamer.sources import CameraError, FrameSource, OnFailure, OnFrame
 from tiny_http_streamer.sources import create as create_other_source
 from tiny_http_streamer.sources.picamera import PiCamera, has_pi_camera
+
+log = logging.getLogger("microcat.camera")
 
 VISION_SIZE = (320, 240)
 AUTOFOCUS_CONTINUOUS = 2  # libcamera's AfModeEnum.Continuous
@@ -133,8 +136,31 @@ class Camera(FrameSource):
             on_failure(error)
 
 
+def _has_picamera2() -> bool:
+    """True on a Raspberry Pi set up for camera modules."""
+    try:
+        import picamera2  # type: ignore[import-not-found]  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
 def create(config: StreamConfig) -> FrameSource:
-    """The camera for this machine: the Pi camera if there is one, as the stream settings say."""
-    if config.source == "picamera" or (config.source == "auto" and has_pi_camera()):
+    """The camera for this machine, as the stream settings say.
+
+    On a Raspberry Pi that is the camera module, also when none is found. The
+    robot then still runs and can be driven, and whoever opens the video is
+    told what is wrong, instead of the robot being unreachable over a loose cable.
+    """
+    if config.source == "picamera":
         return Camera(config)
+    if config.source == "auto":
+        if has_pi_camera():
+            return Camera(config)
+        if _has_picamera2():
+            log.warning(
+                "No camera module was found, so there will be no video. Check the "
+                "ribbon cable and restart the Pi."
+            )
+            return Camera(config)
     return create_other_source(config)

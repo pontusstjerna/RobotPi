@@ -34,6 +34,7 @@ class PretendPicamera2:
     """Just enough of picamera2.Picamera2 to run the camera code."""
 
     opened: list[PretendPicamera2] = []
+    plugged_in: bool = True
     camera_controls: dict[str, Any] = {"AfMode": (0, 2, 0), "FrameRate": (1, 120, 30)}
     broken: bool = False
 
@@ -48,6 +49,10 @@ class PretendPicamera2:
         self.output = None
         self.closed = False
         PretendPicamera2.opened.append(self)
+
+    @staticmethod
+    def global_camera_info() -> list[dict[str, str]]:
+        return [{"Model": "imx708", "Id": "/base/soc/i2c0mux/i2c@1/imx708@1a"}] * PretendPicamera2.plugged_in
 
     def create_video_configuration(self, **streams: Any) -> dict[str, Any]:
         return streams
@@ -86,6 +91,7 @@ class PretendOutput:
 def picamera2(monkeypatch: pytest.MonkeyPatch) -> type[PretendPicamera2]:
     PretendPicamera2.opened = []
     PretendPicamera2.broken = False
+    PretendPicamera2.plugged_in = True
     quality = types.SimpleNamespace(VERY_LOW=0, LOW=1, MEDIUM=2, HIGH=3, VERY_HIGH=4)
     modules = {
         "picamera2": types.SimpleNamespace(Picamera2=PretendPicamera2),
@@ -188,10 +194,23 @@ def test_a_camera_that_will_not_open_leaves_nothing_held(picamera2: type[Pretend
     assert device.closed  # with no hold left over from the failed one
 
 
-def test_without_a_pi_camera_the_streamers_own_sources_are_used(
-    monkeypatch: pytest.MonkeyPatch,
+def test_an_unplugged_camera_says_so_and_does_not_stop_the_robot(
+    picamera2: type[PretendPicamera2],
 ) -> None:
+    picamera2.plugged_in = False
+    # On a Pi (picamera2 is installed), the camera module is still what is meant.
+    camera = cameras.create(StreamConfig(secret="s" * 48, source="auto"))
+    assert isinstance(camera, Camera)
+    with pytest.raises(CameraError, match="ribbon cable"):
+        camera.start(lambda frame: None, ignore)
+    assert picamera2.opened == []
+
+
+def test_off_a_pi_the_streamers_own_sources_are_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cameras, "has_pi_camera", lambda: False)
+    monkeypatch.setattr(cameras, "_has_picamera2", lambda: False)
     assert isinstance(cameras.create(StreamConfig(secret="s" * 48, source="test")), TestPattern)
+    assert not isinstance(cameras.create(StreamConfig(secret="s" * 48, source="auto")), Camera)
     monkeypatch.setattr(cameras, "has_pi_camera", lambda: True)
     assert isinstance(cameras.create(StreamConfig(secret="s" * 48, source="auto")), Camera)
     assert isinstance(cameras.create(config()), Camera)

@@ -18,7 +18,6 @@ import logging
 import random
 import time
 
-from tiny_http_streamer.client import Rejected
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidStatus
 
@@ -62,14 +61,15 @@ class ControlLink:
             try:
                 await self._connect_once()
             except InvalidStatus as error:
-                status = error.response.status_code
-                if status in (401, 403):
-                    raise Rejected() from None
+                # Not fatal, unlike for the camera's connection. A server from
+                # before robots answers 403 here too, and the video should
+                # still work against it. A wrong secret stops the program
+                # anyway, through the camera's connection.
                 log.warning(
-                    "The server answered %s to the control connection. Is %s right, "
-                    "and is the server new enough to know robots?",
-                    status,
+                    "The server at %s answered %s to the control connection. Either "
+                    "STREAM_SECRET is wrong, or the server is too old to know robots.",
                     self.settings.stream.server,
+                    error.response.status_code,
                 )
             except (OSError, TimeoutError, InvalidHandshake, ConnectionClosed) as error:
                 log.warning("Control connection lost: %s", error or type(error).__name__)

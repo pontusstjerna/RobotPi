@@ -17,9 +17,10 @@ connections, so it works from behind any home router.
 
 The 3D models are in [design/](design/).
 
-> None of this has run on the real robot yet. It is tested on a Mac with
-> pretend motors and battery (`--fake`). Expect to adjust things on first boot,
-> most likely the camera setup and the honk.
+> Tested on a Raspberry Pi Zero W with the UPS HAT: the connection to the
+> server, the battery reading, the signals on the motor pins and the stop when
+> commands end. Not tested yet: the camera (none was plugged in properly at
+> the time), real motors on the pins, and how the honk sounds.
 
 ## Install on the Pi
 
@@ -38,7 +39,17 @@ i2cdetect -y 1
 ```
 
 An empty grid means the HAT's spring pins are not touching the Pi. Tighten
-the screws.
+the screws. (Over ssh the command may need its full path, `/usr/sbin/i2cdetect`.)
+
+Check that the camera is found too:
+
+```sh
+rpicam-hello --list-cameras
+```
+
+"No cameras available" means the ribbon cable is not seated, or is the wrong
+way round. The Pi only looks for a camera when it starts, so reboot after
+fixing it. The robot runs without a camera, and the page then shows no video.
 
 Check out this repo and tiny-http-streamer next to each other, and install
 both into one virtualenv. `--system-site-packages` lets it use the camera and

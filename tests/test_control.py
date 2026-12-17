@@ -8,7 +8,6 @@ from collections.abc import Awaitable, Callable
 from http import HTTPStatus
 
 import pytest
-from tiny_http_streamer.client import Rejected
 from tiny_http_streamer.config import Config as StreamConfig
 from tiny_http_streamer.config import ConfigError
 from websockets.asyncio.server import ServerConnection, serve
@@ -26,10 +25,14 @@ Script = Callable[[ServerConnection, FakeMotors], Awaitable[None]]
 
 
 def run_against_server(
-    script: Script, battery: Battery | None = None, reject: bool = False
+    script: Script, battery: Battery | None = None, refusals: int = 0
 ) -> list[BaseException]:
-    """Run a control link against a server that plays ``script``. Returns what the link raised."""
+    """Run a control link against a server that plays ``script``. Returns what the link raised.
+
+    The server refuses the first ``refusals`` connections.
+    """
     raised: list[BaseException] = []
+    refused = 0
 
     async def scenario() -> None:
         finished = asyncio.Event()
@@ -45,7 +48,11 @@ def run_against_server(
                 finished.set()
 
         def refuse(connection: ServerConnection, request: object) -> object:
-            return connection.respond(HTTPStatus.FORBIDDEN, "no") if reject else None
+            nonlocal refused
+            if refused >= refusals:
+                return None
+            refused += 1
+            return connection.respond(HTTPStatus.FORBIDDEN, "no")
 
         async with serve(handler, "127.0.0.1", 0, process_request=refuse) as server:
             port = server.sockets[0].getsockname()[1]
@@ -164,12 +171,15 @@ def test_a_battery_that_cannot_be_read_is_reported_not_fatal() -> None:
     assert run_against_server(script, battery=DeadBattery()) == []
 
 
-def test_a_refused_secret_is_not_retried() -> None:
-    async def script(connection: ServerConnection, motors: FakeMotors) -> None:
-        raise AssertionError("the connection should have been refused")
+def test_a_refused_control_connection_is_tried_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A server from before robots refuses this connection. The video must go
+    # on working against it, so the program carries on and keeps trying.
+    monkeypatch.setattr(control.random, "uniform", lambda low, high: -0.95)  # no long pause
 
-    raised = run_against_server(script, reject=True)
-    assert len(raised) == 1 and isinstance(raised[0], Rejected)
+    async def script(connection: ServerConnection, motors: FakeMotors) -> None:
+        await status(connection)  # connected at the second try
+
+    assert run_against_server(script, refusals=1) == []
 
 
 def load(monkeypatch: pytest.MonkeyPatch, argv: list[str], **env: str) -> Settings:
