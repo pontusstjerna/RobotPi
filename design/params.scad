@@ -84,7 +84,7 @@ wire_slot_x  = 41.5;
 stop_h       = 3;     // rib between the motors (axial stop)
 boss_d       = 7.5;   // stack bosses on the deck
 cam_tab_t    = 2;     // camera mast tab, clamped under the UPS board (rear holes)
-cam_plate_gap= 4;     // Pi rear edge to the mast (FPC runs up here)
+cam_plate_gap= 4;     // Pi rear edge (SD card end) to the mast. The card sticks out about 2.5 into this gap
 cam_rib      = 4.5;   // gap between the mast and the back of the camera PCB (room for its screw heads)
 // camera slot: the board slides in sideways from the robot's left, no screws
 slot_fit     = 0.35;  // clearance per side on the PCB thickness

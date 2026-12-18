@@ -32,7 +32,10 @@ module ups_board() {
 }
 
 module pi_zero() {
-    translate([stack_x, 0, pi_bot]) rotate([0, 0, 180]) {   // CSI end to the rear, SD card to the front
+    // SD card to the rear, camera connector to the front, header on the robot's left. The camera
+    // cable leaves past the front edge and loops back over the Pi to the mast. (The other way
+    // round the cable's stiff end did not fit between the Pi and the mast.)
+    translate([stack_x, 0, pi_bot]) {
         color("green") translate([-pcb_l/2, -pcb_w/2, 0]) cube([pcb_l, pcb_w, pcb_t]);
         color([0.1, 0.1, 0.1]) translate([-25.5, hole_dy/2 - 2.5, pcb_t]) cube([51, 5, header_h]);
         color("silver") translate([-20, -pcb_w/2 - 1, pcb_t]) cube([45, 7, 3]);     // USB/HDMI row
