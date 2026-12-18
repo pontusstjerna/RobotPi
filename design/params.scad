@@ -51,7 +51,7 @@ pogo_gap   = 9;       // MEASURE standoff height between UPS board and Pi
 header_h   = 8.5;     // pin header above the Pi
 stack_x    = 17.5;    // stack centre ahead of the drive axle (weight sits between the axles)
 stack_screw_l      = 10;  // M2.5 countersunk, from below the deck into the HAT standoffs
-stack_engage       = 1.5; // thread depth into the standoff (3 bottomed out: the standoffs have less free thread)
+stack_engage       = 1.0; // thread depth into the standoff. 3 and 1.5 both bottomed out: the standoffs have only about 1.3 free
 
 // ---------------- camera (Waveshare OV5647 board with M12 lens, Electrokit 41036478) ----------------
 cam_w        = 32;    // measured
