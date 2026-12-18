@@ -7,6 +7,12 @@ module csk() {
     translate([0, 0, -1]) cylinder(d = m25_csk_d + 0.02, h = 1);
 }
 
+// Lead-in cone for a threaded hole along Z. Mouth at z=0, narrowing towards +z.
+// Mirror it for a screw entering from above.
+module lead_in() {
+    translate([0, 0, -0.01]) cylinder(d1 = lead_d, d2 = m25_pilot, h = lead_h + 0.01);
+}
+
 // Narrow part of the chassis, between the tyres.
 module waist_2d() {
     hull() {
@@ -71,6 +77,7 @@ module base() {
         // front deck screws (self-tapping, from above)
         for (s = [-1, 1]) translate([pillar_fx, s*pillar_fy, plate_bot - 1])
             cylinder(d = m25_pilot, h = plate_t + chan_h + 2);
+        for (s = [-1, 1]) translate([pillar_fx, s*pillar_fy, plate_top + chan_h]) mirror([0, 0, 1]) lead_in();
         // rear deck screw: comes up from below, head sunk rear_sink into the base
         translate([rear_px, 0, plate_bot - 1]) {
             cylinder(d = m25_clear, h = plate_t + chan_h + 2);
@@ -127,6 +134,7 @@ module deck() {
         }
         // rear screw from below threads into the post
         translate([rear_px, 0, deck_bot - 1]) cylinder(d = m25_pilot, h = deck_t + rear_post_h + 2);
+        translate([rear_px, 0, deck_bot]) lead_in();
         // front wheel notch
         translate([notch_x0, -fw_w/2 - fw_gap_side - 0.75, deck_bot - 1])
             cube([deck_front - notch_x0 + 1, fw_w + 2*fw_gap_side + 1.5, deck_t + 2]);

@@ -12,8 +12,10 @@ plate_t    = 2.4;    // base plate thickness
 deck_t     = 2.4;    // deck thickness
 
 // ---------------- screws ----------------
-m25_clear  = 2.9;    // M2.5 clearance hole
-m25_pilot  = 2.15;   // M2.5 self-tapping into PLA
+m25_clear  = 3.1;    // M2.5 clearance hole (2.9 printed too tight)
+m25_pilot  = 2.35;   // M2.5 machine screw cutting its own thread in PLA (2.15 printed too tight)
+lead_d     = 3.2;    // lead-in cone at the mouth of every threaded hole (the screws have flat tips)
+lead_h     = 1.2;
 m25_csk_d  = 5.0;    // countersink for M2.5 countersunk head (o4.6, 90 deg; Electrokit 41013914)
 m2_pilot   = 1.8;    // M2 self-tapping (camera)
 
@@ -30,6 +32,8 @@ tab_l        = 2;     // estimate: solder tabs beyond the motor's end cap (sets 
 tab_gap      = 2;     // between the tab tips of the two motors
 divider_t    = 0.8;   // thin fin between the two motors so their tabs cannot touch (0 = none)
 motor_squeeze= 0.2;   // cradle is this much lower than the motor -> deck clamps it
+motor_fit    = 0.05;  // clearance per side between the motor and the cradle walls (0.15 was loose;
+                      // a drop of glue is the backup against sliding out)
 wheel_d      = 43;    // measured
 wheel_w      = 18;
 wheel_gap    = 1.5;   // chassis edge to inner wheel face
@@ -47,7 +51,7 @@ pogo_gap   = 9;       // MEASURE standoff height between UPS board and Pi
 header_h   = 8.5;     // pin header above the Pi
 stack_x    = 17.5;    // stack centre ahead of the drive axle (weight sits between the axles)
 stack_screw_l      = 10;  // M2.5 countersunk, from below the deck into the HAT standoffs
-stack_engage       = 3;   // thread depth wanted in the standoff
+stack_engage       = 1.5; // thread depth into the standoff (3 bottomed out: the standoffs have less free thread)
 
 // ---------------- camera (Waveshare OV5647 board with M12 lens, Electrokit 41036478) ----------------
 cam_w        = 32;    // measured
@@ -83,7 +87,7 @@ cam_tab_t    = 2;     // camera mast tab, clamped under the UPS board (rear hole
 cam_plate_gap= 4;     // Pi rear edge to the mast (FPC runs up here)
 cam_rib      = 4.5;   // gap between the mast and the back of the camera PCB (room for its screw heads)
 // camera slot: the board slides in sideways from the robot's left, no screws
-slot_fit     = 0.2;   // clearance per side on the PCB thickness
+slot_fit     = 0.35;  // clearance per side on the PCB thickness
 slot_grip    = 2;     // front lip over the board's top edge
 slot_lip_t   = 1.6;
 slot_back    = 5;     // back rest behind the top and bottom edges
@@ -148,7 +152,7 @@ mark_w       = 5;     // sight mark (recessed stripe, fill with a marker pen)
 axle_z    = wheel_d/2;
 plate_top = axle_z - motor_h/2;
 plate_bot = plate_top - plate_t;
-chan_w    = motor_w + 2*fit;
+chan_w    = motor_w + 2*motor_fit;
 chan_h    = motor_h - motor_squeeze;
 deck_bot  = plate_top + chan_h;
 deck_top  = deck_bot + deck_t;
